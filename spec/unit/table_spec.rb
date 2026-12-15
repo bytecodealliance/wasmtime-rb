@@ -12,6 +12,11 @@ module Wasmtime
         table = Table.new(store, :funcref, noop_func, min_size: 1)
         expect(table).to be_instance_of(Wasmtime::Table)
       end
+
+      it "raises when max_size is smaller than min_size" do
+        expect { Table.new(store, :funcref, nil, min_size: 2, max_size: 1) }
+          .to raise_error(Wasmtime::Error, /maximum size cannot be smaller than its minimum size/)
+      end
     end
 
     describe "#type" do

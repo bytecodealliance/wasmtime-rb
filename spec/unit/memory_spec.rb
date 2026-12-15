@@ -8,6 +8,11 @@ module Wasmtime
         mem = Memory.new(store, min_size: 1)
         expect(mem).to be_instance_of(Wasmtime::Memory)
       end
+
+      it "raises when max_size is smaller than min_size" do
+        expect { Memory.new(store, min_size: 2, max_size: 1) }
+          .to raise_error(Wasmtime::Error, /maximum page size cannot be smaller than the minimum page size/)
+      end
     end
 
     describe "#size" do

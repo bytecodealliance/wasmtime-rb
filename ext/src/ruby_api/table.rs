@@ -104,12 +104,10 @@ impl<'a> Table<'a> {
             .ok_or_else(|| error!("Expected RefType"))?
             .clone();
 
-        let inner = TableImpl::new(
-            &mut context,
-            wasmtime::TableType::new(table_type, min, max),
-            ref_,
-        )
-        .map_err(|e| error!("{}", e))?;
+        let table_type =
+            wasmtime::TableType::new(table_type, min, max).map_err(|e| error!("{}", e))?;
+
+        let inner = TableImpl::new(&mut context, table_type, ref_).map_err(|e| error!("{}", e))?;
 
         Ok(Self {
             store: store.into(),

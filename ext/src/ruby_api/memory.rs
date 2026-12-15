@@ -92,7 +92,7 @@ impl<'a> Memory<'a> {
         let (min,) = kw.required;
         let (max,) = kw.optional;
 
-        let memtype = wasmtime::MemoryType::new(min, max);
+        let memtype = wasmtime::MemoryType::new(min, max).map_err(|e| error!("{}", e))?;
 
         let inner = MemoryImpl::new(store.context_mut()?, memtype).map_err(|e| error!("{}", e))?;
 

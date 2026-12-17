@@ -1,4 +1,5 @@
 require "spec_helper"
+require "open3"
 
 module Wasmtime
   RSpec.describe Engine do
@@ -30,7 +31,8 @@ module Wasmtime
         [:parallel_compilation, true],
         [:wasm_reference_types, true],
         [:wasm_exceptions, true],
-        [:async_stack_zeroing, true]
+        [:async_stack_zeroing, true],
+        [:macos_use_mach_ports, true]
       ].each do |option, valid, invalid = nil|
         it "supports #{option}" do
           Engine.new(option => valid)
@@ -64,6 +66,31 @@ module Wasmtime
       it "supports target options" do
         expect { Engine.new(target: "x86_64-unknown-linux-gnu") }.not_to raise_error
         expect { Engine.new(target: "nope") }.to raise_error(ArgumentError, /Unrecognized architecture/)
+      end
+
+      it "runs Wasm and catches traps after repeated forks with macos_use_mach_ports: false", skip: !Process.respond_to?(:fork) && "fork is unsupported" do
+        # A separate process, since on macOS every engine in a process must use the same value.
+        script = <<~RUBY
+          require "wasmtime"
+          engine = Wasmtime::Engine.new(macos_use_mach_ports: false, parallel_compilation: false)
+          mod = Wasmtime::Module.new(engine, '(module (func (export "trap") unreachable))')
+
+          def trap_in_child(engine, mod, depth)
+            pid = fork do
+              Wasmtime::Instance.new(Wasmtime::Store.new(engine), mod).invoke("trap")
+              exit!(false)
+            rescue Wasmtime::Trap
+              exit!(depth == 1 || trap_in_child(engine, mod, depth - 1))
+            end
+            Process.wait(pid)
+            $?.success?
+          end
+
+          exit(trap_in_child(engine, mod, 2))
+        RUBY
+
+        output, status = Open3.capture2e(RbConfig.ruby, "-I", File.expand_path("../../lib", __dir__), "-e", script)
+        expect(status).to be_success, output
       end
     end
 

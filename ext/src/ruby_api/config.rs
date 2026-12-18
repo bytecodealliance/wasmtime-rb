@@ -44,6 +44,7 @@ define_rb_intern!(
     WASM_REFERENCE_TYPES => "wasm_reference_types",
     WASM_EXCEPTIONS => "wasm_exceptions",
     ASYNC_STACK_ZEROING => "async_stack_zeroing",
+    MACOS_USE_MACH_PORTS => "macos_use_mach_ports",
 );
 
 lazy_static! {
@@ -132,6 +133,8 @@ pub fn hash_to_config(hash: RHash) -> Result<Config, Error> {
             config.allocation_strategy(strategy);
         } else if *ASYNC_STACK_ZEROING == id {
             config.async_stack_zeroing(entry.try_into()?);
+        } else if *MACOS_USE_MACH_PORTS == id {
+            config.macos_use_mach_ports(entry.try_into()?);
         } else {
             return Err(Error::new(
                 ruby.exception_arg_error(),

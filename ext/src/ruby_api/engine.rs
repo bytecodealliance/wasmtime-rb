@@ -86,6 +86,7 @@ impl Engine {
     /// @option config [Symbol] :profiler One of +none+, +jitdump+, +vtune+.
     /// @option config [Symbol] :strategy One of +auto+, +cranelift+, +winch+
     /// @option config [String] :target
+    /// @option config [Boolean] :macos_use_mach_ports (true) Whether to use Mach ports instead of Unix signals for traps on macOS. Set to +false+ to run Wasm after +fork+.
     ///
     /// @see https://docs.rs/wasmtime/latest/wasmtime/struct.Engine.html
     ///     Wasmtime's Rust doc for details of the configuration options.
